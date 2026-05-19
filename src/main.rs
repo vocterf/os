@@ -3,8 +3,12 @@
 
 use core::panic::PanicInfo;
 
+mod vga_buffer;
+
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
+    use core::fmt::Write;
+    write!(vga_buffer::WRITER.lock(), "hej!");
     loop {}
 }
 
