@@ -46,7 +46,7 @@ impl Writer {
         match byte {
             b'\n' => self.new_line(),
             byte => {
-                if (self.column_position >= VGA_WIDTH) {
+                if self.column_position >= VGA_WIDTH {
                     self.new_line();
                 }
                 let row = 0;
@@ -90,3 +90,20 @@ lazy_static! {
     });
 }
 
+
+#[macro_export]
+macro_rules! print {
+    ($($arg:tt)*) => ($crate::vga_buffer::_print(format_args!($($arg)*)));
+}
+
+#[macro_export]
+macro_rules! println {
+    () => ($crate::print!("\n"));
+    ($($arg:tt)*) => ($crate::print!("{}\n", format_args!($($arg)*)));
+}
+
+#[doc(hidden)]
+pub fn _print(args: fmt::Arguments) {
+    use core::fmt::Write;
+    WRITER.lock().write_fmt(args).unwrap();
+}
